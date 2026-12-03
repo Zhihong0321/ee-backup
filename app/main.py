@@ -1,122 +1,120 @@
-from fastapi import FastAPI, Request, BackgroundTasks, HTTPException
+import json
+import threading
+import time
+import datetime
+from html import escape
+
+from fastapi import FastAPI, Request, BackgroundTasks
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
-from apscheduler.schedulers.background import BackgroundScheduler
-import datetime
-import json
-import os
-from .backup import (
-    perform_backup,
-    list_backups,
-    perform_restore,
-    get_latest_backup_name,
-    get_playtest_db_info,
-    get_playtest_restore_blocker,
-    delete_old_backups,
-    RETENTION_DAYS,
-)
+
+from . import backup
+from .dashboard import render_dashboard
 
 app = FastAPI(title="Sentinel Backup Service")
 
-# --- Scheduler Setup ---
-scheduler = BackgroundScheduler()
 
-
-def utc_timestamp():
-    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-
-
-def default_playtest_restore_job():
-    return {
-        "status": "idle",
-        "status_class": "status-idle",
-        "message": "No playtest restore has been started yet.",
-        "filename": None,
-        "requested_at": None,
-        "finished_at": None,
-    }
-
-
-def set_playtest_restore_job(**updates):
-    current = default_playtest_restore_job()
-    current.update(getattr(app.state, "playtest_restore_job", {}))
-    current.update(updates)
-    app.state.playtest_restore_job = current
-    return current
-
-
-def queue_playtest_restore(filename):
-    set_playtest_restore_job(
-        status="running",
-        status_class="status-running",
-        message=f"Restoring {filename} into the playtest database.",
-        filename=filename,
-        requested_at=utc_timestamp(),
-        finished_at=None,
-    )
-
+def prepare_target():
     try:
-        success, message = perform_restore(filename)
+        config = backup.get_config()
+        if backup.target_check(config) is None:
+            backup.repair_target(config["target"])
+            backup.ensure_log(config["target"])
+            backup.mark_interrupted_runs(config["target"])
     except Exception as exc:
-        success = False
-        message = f"Unexpected restore failure: {exc}"
-
-    set_playtest_restore_job(
-        status="success" if success else "failed",
-        status_class="status-success" if success else "status-failed",
-        message=message,
-        filename=filename,
-        finished_at=utc_timestamp(),
-    )
+        backup.log(f"startup check: {exc}")
 
 
-def ensure_playtest_restore_ready():
-    blocker = get_playtest_restore_blocker()
-    if blocker:
-        raise HTTPException(status_code=400, detail=blocker)
+def scheduler_loop():
+    prepare_target()
+    while True:
+        try:
+            due = backup.next_run_time()
+            backup.log(f"next scheduled backup: {due:%Y-%m-%d %H:%M} MYT")
+            while datetime.datetime.now(backup.MYT) < due:
+                time.sleep(30)
+            backup.perform_backup("scheduled")
+        except Exception as exc:
+            backup.log(f"scheduler error: {exc}")
+            time.sleep(60)
 
-def scheduled_job():
-    print("Running scheduled backup...")
-    perform_backup()
 
 @app.on_event("startup")
 def startup_event():
-    app.state.playtest_restore_job = default_playtest_restore_job()
+    threading.Thread(target=scheduler_loop, daemon=True).start()
 
-    try:
-        hour = int(os.getenv("BACKUP_CRON_HOUR", 3))
-        minute = int(os.getenv("BACKUP_CRON_MINUTE", 0))
-    except ValueError as exc:
-        print(f"Startup warning: invalid backup schedule config: {exc}")
-        hour = 3
-        minute = 0
 
+def read_target(status):
+    """Fills in the parts that come from the playground server. Each fails on its own and says why."""
     try:
-        if not scheduler.running:
-            scheduler.add_job(
-                scheduled_job,
-                'cron',
-                hour=hour,
-                minute=minute,
-                id="daily_backup",
-                replace_existing=True
-            )
-            scheduler.start()
-        print(f"Scheduler ready. Backup set for {hour:02d}:{minute:02d} daily.")
+        config = backup.get_config()
+        status["target"] = backup.describe_target(config.get("target"))
+        problem = backup.target_check(config)
+        if problem:
+            status["warnings"].append(problem)
+        if not config.get("target"):
+            return
+        try:
+            admin = backup.with_database(config["target"], backup.MAINTENANCE_DB)
+            status["databases"] = [
+                {"name": name, "size_mb": round(info["size"] / 1048576), "label": info["label"]}
+                for name, info in backup.list_databases(admin).items()
+            ]
+        except Exception as exc:
+            status["warnings"].append(backup.redact(f"Database list unavailable: {exc}"))
+        try:
+            status["runs"] = backup.load_runs(config["target"])
+        except Exception as exc:
+            status["warnings"].append(backup.redact(f"Run history unavailable: {exc}"))
     except Exception as exc:
-        print(f"Startup warning: scheduler failed to start: {exc}")
+        status["warnings"].append(backup.redact(f"Status unavailable: {exc}"))
 
-# --- UI Setup ---
+
+def collect_status():
+    """Everything the dashboard shows."""
+    current = backup.current_run()
+    status = {
+        "running": backup.is_running(),
+        "current": current,
+        "next_run": f"{backup.next_run_time():%Y-%m-%d %H:%M} MYT",
+        "target": "unknown",
+        "runs": [],
+        "databases": [],
+        "warnings": [],
+    }
+    read_target(status)
+    # A run that could not be written to the history is still shown.
+    if current and all(run.get("id") != current.get("id") for run in status["runs"]):
+        status["runs"].insert(0, current)
+    return status
+
+
 templates = Jinja2Templates(directory="app/templates")
 
-# --- Routes ---
+
+@app.get("/", response_class=HTMLResponse)
+def dashboard():
+    status = collect_status()
+    try:
+        return HTMLResponse(render_dashboard(status))
+    except Exception as exc:
+        return HTMLResponse(
+            f"<h1>Sentinel Backup</h1><p>Dashboard error: {escape(backup.redact(exc))}</p>"
+            f"<pre>{escape(json.dumps(status, indent=2, default=str))}</pre>"
+        )
+
+
+@app.get("/status")
+def status_json():
+    return collect_status()
+
 
 @app.get("/schema", response_class=HTMLResponse)
-async def schema_view(request: Request):
+def schema_view(request: Request):
     try:
         with open("schema_metadata.json", "r") as f:
             schema_data = json.load(f)
-    except FileNotFoundError:
+    except (FileNotFoundError, ValueError):
         schema_data = {}
 
     return templates.TemplateResponse(
@@ -125,131 +123,14 @@ async def schema_view(request: Request):
         context={"request": request, "schema": schema_data}
     )
 
-@app.get("/", response_class=HTMLResponse)
-async def dashboard(request: Request):
-    dashboard_errors = []
-    available_backups = []
-    playtest_db_info = get_playtest_db_info()
-    restore_blocker = get_playtest_restore_blocker()
-    restore_enabled = restore_blocker is None
-    latest_backup_filename = None
-    latest_restore_job = getattr(app.state, "playtest_restore_job", default_playtest_restore_job())
-
-    try:
-        raw_backups = list_backups()
-        available_backups = [{
-            "filename": backup["filename"],
-            "size_mb": round(backup["size"] / (1024 * 1024), 2),
-            "last_modified": backup["last_modified"]
-        } for backup in raw_backups]
-        if available_backups:
-            latest_backup_filename = available_backups[0]["filename"]
-    except Exception as exc:
-        available_backups = []
-        dashboard_errors.append(f"Backup list unavailable: {exc}")
-
-    status_text = str(playtest_db_info.get("status", "Unknown"))
-    if not playtest_db_info.get("configured"):
-        status_class = "status-idle"
-    elif status_text == "Healthy":
-        status_class = "status-success"
-    else:
-        status_class = "status-failed"
-
-    connection = playtest_db_info.get("connection") or {}
-    normalized_playtest_db_info = {
-        "configured": playtest_db_info.get("configured", False),
-        "restore_enabled": playtest_db_info.get("restore_enabled", False),
-        "status": status_text,
-        "status_class": status_class,
-        "table_count": playtest_db_info.get("table_count", 0),
-        "latest_update": playtest_db_info.get("latest_update", "N/A"),
-        "connection_host": connection.get("host", "N/A"),
-        "connection_port": connection.get("port", "N/A"),
-        "connection_user": connection.get("user", "N/A"),
-        "connection_password": connection.get("password", "N/A"),
-        "connection_database": connection.get("database", "N/A"),
-    }
-
-    context = {
-        "request": request,
-        "backups": available_backups,
-        "latest_backup_filename": latest_backup_filename,
-        "playtest_db_info": normalized_playtest_db_info,
-        "playtest_restore_job": latest_restore_job,
-        "restore_enabled": restore_enabled,
-        "restore_blocker": restore_blocker,
-        "retention_days": RETENTION_DAYS,
-        "dashboard_errors": dashboard_errors,
-    }
-
-    try:
-        return templates.TemplateResponse(
-            request=request,
-            name="index.html",
-            context=context
-        )
-    except Exception as exc:
-        error_items = "".join(
-            f"<li>{error}</li>" for error in (dashboard_errors or [f"Dashboard render failed: {exc}"])
-        )
-        return HTMLResponse(
-            f"""
-            <html>
-                <head><title>Sentinel Backup</title></head>
-                <body style="font-family: Arial, sans-serif; padding: 24px;">
-                    <h1>Sentinel Backup</h1>
-                    <p>The dashboard could not render fully, but the service is running.</p>
-                    <p><a href="/health">Health Check</a></p>
-                    <h2>Warnings</h2>
-                    <ul>{error_items}</ul>
-                </body>
-            </html>
-            """,
-            status_code=200
-        )
 
 @app.post("/trigger-backup")
-async def trigger_backup(background_tasks: BackgroundTasks):
-    background_tasks.add_task(perform_backup)
-    return {"message": "Backup triggered in background"}
+def trigger_backup(background_tasks: BackgroundTasks):
+    if backup.is_running():
+        return {"message": "A backup is already running."}
+    background_tasks.add_task(backup.perform_backup, "manual")
+    return {"message": "Backup started. The playground will be overwritten when it finishes."}
 
-@app.post("/restore-playtest/latest")
-async def restore_latest_playtest(background_tasks: BackgroundTasks):
-    ensure_playtest_restore_ready()
-
-    try:
-        filename = get_latest_backup_name()
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Could not load latest backup: {exc}")
-
-    if not filename:
-        raise HTTPException(status_code=400, detail="No backups are available to restore.")
-
-    background_tasks.add_task(queue_playtest_restore, filename)
-    return {"message": f"Playtest restore of latest backup ({filename}) started in background."}
-
-@app.post("/restore-playtest/{filename}")
-async def restore_selected_playtest(filename: str, background_tasks: BackgroundTasks):
-    ensure_playtest_restore_ready()
-    background_tasks.add_task(queue_playtest_restore, filename)
-    return {"message": f"Playtest restore of {filename} started in background."}
-
-@app.post("/cleanup-old-backups")
-async def cleanup_old_backups():
-    try:
-        result = delete_old_backups()
-        return {
-            "message": (
-                f"Deleted {result['deleted_count']} backup(s) older than "
-                f"{result['retention_days']} days."
-            ),
-            "deleted_count": result["deleted_count"],
-            "deleted_files": result["deleted_files"],
-            "retention_days": result["retention_days"]
-        }
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Cleanup failed: {exc}")
 
 @app.get("/health")
 def health_check():
