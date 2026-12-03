@@ -369,8 +369,7 @@ def _perform_backup(trigger):
         status, count, samples = read_restore_result(restored.returncode, restored.stderr)
         record["error_count"], record["errors"] = count, samples
         if status != SUCCESS:
-            log(f"pg_restore output:
-{restored.stderr}")
+            log(f"pg_restore output: {restored.stderr}")
 
         step("checking the copy")
         try:
