@@ -36,14 +36,15 @@ def run_row(run):
     details = [text(run.get("message") or run.get("step"))]
     if run.get("kept_old_as"):
         details.append(f"Old playground kept as <code>{text(run['kept_old_as'])}</code>.")
+    shown = len(run.get("missing_tables") or [])
     if run.get("missing_count"):
         details.append(
             f"<details><summary>{text(run['missing_count'])} table(s) in the old playground are not in this copy"
-            f"</summary><pre>{text(chr(10).join(run.get('missing_tables') or []))}</pre></details>"
+            f" ({shown} listed)</summary><pre>{text(chr(10).join(run.get('missing_tables') or []))}</pre></details>"
         )
     if run.get("errors"):
         details.append(
-            f"<details><summary>{text(run.get('error_count'))} error(s)</summary>"
+            f"<details><summary>{text(run.get('error_count'))} error(s), showing {len(run['errors'])} line(s); full list in service logs</summary>"
             f"<pre>{text(chr(10).join(str(e) for e in run['errors']))}</pre></details>"
         )
     css = text(state.split(" ")[0])

@@ -368,6 +368,9 @@ def _perform_backup(trigger):
         ])
         status, count, samples = read_restore_result(restored.returncode, restored.stderr)
         record["error_count"], record["errors"] = count, samples
+        if status != SUCCESS:
+            log(f"pg_restore output:
+{restored.stderr}")
 
         step("checking the copy")
         try:
@@ -382,7 +385,7 @@ def _perform_backup(trigger):
             if new_tables is not None and live in list_databases(admin):
                 missing = sorted(list_tables(with_database(target, live)) - new_tables)
                 record["missing_count"] = len(missing)
-                record["missing_tables"] = missing[:50]
+                record["missing_tables"] = missing
         except Exception as exc:
             log(f"old and new tables not compared: {exc}")
 
