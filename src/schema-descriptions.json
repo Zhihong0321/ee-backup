@@ -1,0 +1,867 @@
+{
+ "system_logs": {
+  "description": "System or audit logs.",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "run_id": "Foreign key reference to run.",
+   "metadata": "Additional JSON data for context.",
+   "created_at": "Timestamp when the record was created."
+  }
+ },
+ "invoice_item": {
+  "description": "Stores financial invoice records and details.",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "qty": "Count or quantity of items.",
+   "amount": "Monetary value.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "created_date": "Timestamp when the record was created.",
+   "linked_package": "Reference to the Package table.",
+   "linked_invoice": "Reference to the Invoice table.",
+   "linked_voucher": "Reference to the Voucher table."
+  }
+ },
+ "customer": {
+  "description": "Contains customer profiles and contact information.",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified."
+  }
+ },
+ "seda_registration": {
+  "description": "Data related to SEDA (Sustainable Energy Development Authority) registrations.",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "reg_status": "Current status or state of the record.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "redex_status": "Current status or state of the record.",
+   "created_date": "Timestamp when the record was created.",
+   "linked_customer": "Reference to the Customer table.",
+   "g_electric_folder_link": "URL or path to the associated file/document.",
+   "g_roof_folder_link": "URL or path to the associated file/document.",
+   "linked_invoice": "List of references to the Invoice table.",
+   "email": "Email address of the entity.",
+   "seda_status": "Current status or state of the record.",
+   "tnb_meter_status": "Current status or state of the record.",
+   "mykad_pdf": "URL or path to the associated file/document.",
+   "check_tnb_bill_and_meter_image": "URL or path to the associated file/document.",
+   "drawing_engineering_seda_pdf": "URL or path to the associated file/document."
+  }
+ },
+ "category": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "linked_products": "List of references to the Products table.",
+   "modified_date": "Timestamp when the record was last modified."
+  }
+ },
+ "agent_content": {
+  "description": "Records related to sales agents or system agents.",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "created_date": "Timestamp when the record was created.",
+   "google_drive_link": "URL or path to the associated file/document.",
+   "active": "Boolean flag indicating if the record is currently active.",
+   "linked_category": "Reference to the Category table.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "agent_monthly_commission": {
+  "description": "Records related to sales agents or system agents.",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "linked_invoice": "List of references to the Invoice table.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "linked_agent": "Reference to the Agent table.",
+   "created_date": "Timestamp when the record was created.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "bug_report": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "created_date": "Timestamp when the record was created.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "ai_profile": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "created_date": "Timestamp when the record was created.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "brand": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "ai_contact": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "career_invitation": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "linked_agent": "Reference to the Agent table.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "package_item": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "total_cost": "Monetary value.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "qty": "Count or quantity of items."
+  }
+ },
+ "company_setting": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "created_date": "Timestamp when the record was created.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "content_category": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "linked_agent_content": "List of references to the Agent Content table.",
+   "created_date": "Timestamp when the record was created.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "daily_job_planning": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "created_date": "Timestamp when the record was created.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "conversation": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "created_date": "Timestamp when the record was created.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "synced_at": "Timestamp of the last synchronization with the external system.",
+   "user_input": "Raw input provided by the user."
+  }
+ },
+ "dealership": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "department": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "created_date": "Timestamp when the record was created.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "department_report": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "linked_department": "Reference to the Department table.",
+   "linked_comment": "List of references to the Comment table.",
+   "created_date": "Timestamp when the record was created.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "dept_report_comment": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "linked_report": "Reference to the Report table.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "ee_calendar": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "created_date": "Timestamp when the record was created.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "ee_circular": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "created_date": "Timestamp when the record was created.",
+   "file": "URL or path to the associated file/document.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "synced_at": "Timestamp of the last synchronization with the external system.",
+   "active": "Boolean flag indicating if the record is currently active."
+  }
+ },
+ "financial_projection": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "created_date": "Timestamp when the record was created.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "follow_up_notes": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "linked_invoice": "Reference to the Invoice table.",
+   "created_date": "Timestamp when the record was created.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "payment": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "amount": "Monetary value.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "linked_agent": "Reference to the Agent table.",
+   "created_date": "Timestamp when the record was created.",
+   "linked_invoice": "Reference to the Invoice table.",
+   "linked_customer": "Reference to the Customer table."
+  }
+ },
+ "invoice_payment_planning": {
+  "description": "Stores financial invoice records and details.",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "linked_invoice": "Reference to the Invoice table.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "agent_monthly_perf": {
+  "description": "Records related to sales agents or system agents.",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "linked_user": "Reference to the User table.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "linked_invoice": "List of references to the Invoice table.",
+   "created_by": "ID or Name of the user/system that created this record."
+  }
+ },
+ "generated_commission_report": {
+  "description": "",
+  "columns": {
+   "report_id": "Foreign key reference to report.",
+   "agent_id": "Foreign key reference to agent.",
+   "created_at": "Timestamp when the record was created.",
+   "created_by": "ID or Name of the user/system that created this record."
+  }
+ },
+ "relationship_discovery_status": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "link_status": "Current status or state of the record.",
+   "created_at": "Timestamp when the record was created."
+  }
+ },
+ "commission_adjustment": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "agent_id": "Foreign key reference to agent.",
+   "amount": "Monetary value.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "report_id": "Foreign key reference to report.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "linked_agent": "Reference to the Agent table.",
+   "linked_invoice": "Reference to the Invoice table."
+  }
+ },
+ "join_us_form": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "email": "Email address of the entity.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "pending_schema_patches": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "status": "Current status or state of the record.",
+   "created_at": "Timestamp when the record was created.",
+   "sync_run_id": "Foreign key reference to sync_run."
+  }
+ },
+ "discovery_logs": {
+  "description": "System or audit logs.",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "run_id": "Foreign key reference to run.",
+   "link_status": "Current status or state of the record."
+  }
+ },
+ "package_formula": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "created_date": "Timestamp when the record was created.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "agent_daily_report": {
+  "description": "Records related to sales agents or system agents.",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "linked_user": "Reference to the User table.",
+   "linked_customer": "Reference to the Customer table.",
+   "created_date": "Timestamp when the record was created.",
+   "created_by": "ID or Name of the user/system that created this record."
+  }
+ },
+ "eternalgynotification": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "gallery_image": "URL or path to the associated file/document.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "eternalgy_agreement": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "created_by": "ID or Name of the user/system that created this record."
+  }
+ },
+ "referal_contact": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "linked_agent": "Reference to the Agent table.",
+   "linked_invoice": "Reference to the Invoice table.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "status": "Current status or state of the record.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "saving_report": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "linked_invoice": "Reference to the Invoice table.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "linked_ori_bill": "Reference to the Ori Bill table.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "submit_payment": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "linked_customer": "Reference to the Customer table.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "amount": "Monetary value.",
+   "linked_installment": "Reference to the Installment table.",
+   "created_date": "Timestamp when the record was created.",
+   "linked_agent": "Reference to the Agent table.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "linked_invoice": "Reference to the Invoice table.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "support_ticket": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "created_date": "Timestamp when the record was created.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "status": "Current status or state of the record.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "system_setting": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "created_date": "Timestamp when the record was created.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "sync_cursors": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "sync_run_id": "Foreign key reference to sync_run.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified."
+  }
+ },
+ "sync_status": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier."
+  }
+ },
+ "synced_records": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "synced_at": "Timestamp of the last synchronization with the external system.",
+   "updated_at": "Timestamp when the record was last modified."
+  }
+ },
+ "tariff_b_d_database": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "created_date": "Timestamp when the record was created.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "tnb_bill_database": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "commission_adjustment_v2": {
+  "description": "",
+  "columns": {
+   "adjustment_id": "Foreign key reference to adjustment.",
+   "report_id": "Foreign key reference to report.",
+   "invoice_bubble_id": "Foreign key reference to invoice_bubble.",
+   "agent_id": "Foreign key reference to agent.",
+   "created_at": "Timestamp when the record was created.",
+   "created_by": "ID or Name of the user/system that created this record."
+  }
+ },
+ "customer_profile": {
+  "description": "Contains customer profiles and contact information.",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "linked_agent": "Reference to the Agent table.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "status": "Current status or state of the record.",
+   "created_date": "Timestamp when the record was created.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "group_status": "Current status or state of the record."
+  }
+ },
+ "tnb_tariff_2025": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_by": "ID or Name of the user/system that created this record."
+  }
+ },
+ "terminal": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "created_date": "Timestamp when the record was created.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "package_test": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "created_date": "Timestamp when the record was created.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "price": "Monetary value.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "synced_at": "Timestamp of the last synchronization with the external system."
+  }
+ },
+ "package": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "linked_package_item": "List of references to the Package Item table.",
+   "created_date": "Timestamp when the record was created.",
+   "price": "Monetary value.",
+   "active": "Boolean flag indicating if the record is currently active.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_by": "ID or Name of the user/system that created this record."
+  }
+ },
+ "product": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "linked_brand": "Reference to the Brand table.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "active": "Boolean flag indicating if the record is currently active.",
+   "linked_category": "Reference to the Category table.",
+   "warranty_link": "URL or path to the associated file/document.",
+   "created_by": "ID or Name of the user/system that created this record."
+  }
+ },
+ "voucher": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "created_date": "Timestamp when the record was created.",
+   "active": "Boolean flag indicating if the record is currently active."
+  }
+ },
+ "epp_gateway": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "created_by": "ID or Name of the user/system that created this record."
+  }
+ },
+ "invoice": {
+  "description": "Stores financial invoice records and details.",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "linked_seda_registration": "Reference to the Seda Registration table.",
+   "linked_agent": "Reference to the Agent table.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "linked_package": "Reference to the Package table.",
+   "linked_customer": "Reference to the Customer table.",
+   "linked_agreement": "Reference to the Agreement table.",
+   "invoice_id": "Foreign key reference to invoice.",
+   "approval_status": "Current status or state of the record.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "linked_payment": "List of references to the Payment table.",
+   "amount": "Monetary value.",
+   "linked_stock_transaction": "List of references to the Stock Transaction table.",
+   "created_date": "Timestamp when the record was created.",
+   "linked_invoice_item": "List of references to the Invoice Item table.",
+   "linked_agent_monthly_perf": "Reference to the Agent Monthly Perf table.",
+   "stock_status": "Current status or state of the record.",
+   "linked_roof_image": "List of references to the Roof Image table.",
+   "linked_notification": "List of references to the Notification table.",
+   "linked_follow_up": "List of references to the Follow Up table.",
+   "case_status": "Current status or state of the record.",
+   "linked_voucher": "List of references to the Voucher table.",
+   "user_manual_pdf": "URL or path to the associated file/document.",
+   "linked_payment_plan": "Reference to the Payment Plan table.",
+   "linked_saving_report": "Reference to the Saving Report table.",
+   "linked_lead_from_customer": "List of references to the Lead From Customer table."
+  }
+ },
+ "epp_option": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "created_date": "Timestamp when the record was created.",
+   "modified_date": "Timestamp when the record was last modified."
+  }
+ },
+ "agent": {
+  "description": "Records related to sales agents or system agents.",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "modified_date": "Timestamp when the record was last modified.",
+   "linked_user_login": "Reference to the User Login table.",
+   "created_date": "Timestamp when the record was created.",
+   "created_by": "ID or Name of the user/system that created this record.",
+   "email": "Email address of the entity."
+  }
+ },
+ "news_links": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "status": "Current status or state of the record.",
+   "created_at": "Timestamp when the record was created."
+  }
+ },
+ "processed_content": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "link_id": "Foreign key reference to link.",
+   "metadata": "Additional JSON data for context.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified."
+  }
+ },
+ "blacklisted_sites": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified."
+  }
+ },
+ "query_task_runs": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "created_at": "Timestamp when the record was created."
+  }
+ },
+ "query_tasks": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "is_active": "Boolean flag indicating if the record is currently active.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified."
+  }
+ },
+ "rewriter_prompts": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "updated_at": "Timestamp when the record was last modified."
+  }
+ },
+ "app_search_tasks": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "is_active": "Boolean flag indicating if the record is currently active.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified."
+  }
+ },
+ "app_news_headlines": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "task_id": "Foreign key reference to task.",
+   "status": "Current status or state of the record.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified."
+  }
+ },
+ "app_news_articles": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "headline_id": "Foreign key reference to headline.",
+   "created_at": "Timestamp when the record was created."
+  }
+ },
+ "user": {
+  "description": "",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "bubble_id": "Foreign key reference to bubble.",
+   "last_synced_at": "Timestamp of the last synchronization with the external system.",
+   "created_at": "Timestamp when the record was created.",
+   "updated_at": "Timestamp when the record was last modified.",
+   "created_date": "Timestamp when the record was created.",
+   "linked_agent_profile": "Reference to the Agent Profile table.",
+   "modified_date": "Timestamp when the record was last modified."
+  }
+ },
+ "_admin_backup_logs": {
+  "description": "System or audit logs.",
+  "columns": {
+   "id": "Primary unique identifier.",
+   "status": "Current status or state of the record."
+  }
+ }
+}

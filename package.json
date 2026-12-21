@@ -1,0 +1,22 @@
+{
+  "name": "ee-security",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Security and Defence: central monitoring and emergency brake for the Eternalgy ERPs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node scripts/test.js && node scripts/test-backup.js",
+    "preview": "node scripts/preview.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17"
+  }
+}

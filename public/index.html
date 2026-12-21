@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Security and Defence | ETERNALGY</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>Security and Defence</h1>
+      <p class="sub">Emergency brake and access monitoring for every ERP. Every brake change is recorded.</p>
+    </div>
+    <button type="button" id="logout" class="plain">Log out</button>
+  </div>
+
+  <div id="message" class="muted">Loading...</div>
+
+  <div id="content" hidden>
+    <div id="setup"></div>
+
+    <section class="card">
+      <h2>Emergency brake</h2>
+      <p class="muted small">Each ERP has its own brake. A change reaches the ERP within 10 seconds; "applied" turns green when the ERP confirms it. Admins of each ERP always get through, and its login page stays open.</p>
+      <div id="apps"></div>
+      <div class="allrow">
+        <strong>All ERPs at once:</strong>
+        <span id="allButtons"></span>
+      </div>
+      <div id="confirm" hidden>
+        <strong id="confirmTitle"></strong>
+        <div id="confirmText" class="muted small"></div>
+        <div class="row">
+          <input type="text" id="note" maxlength="300" placeholder="Reason (optional), e.g. attack on customer portal" />
+          <button type="button" id="confirmYes"></button>
+          <button type="button" id="confirmNo" class="plain">Cancel</button>
+        </div>
+      </div>
+      <div id="brakeResult" class="small result"></div>
+    </section>
+
+    <section class="card scroll">
+      <h2>Database backup</h2>
+      <p class="muted small">Emergency recovery: production is copied every day at 03:05 and the newest 3 copies are kept. The playground is not touched. <a href="/schema">Tables and columns</a></p>
+      <div id="backup" class="muted">Loading...</div>
+      <div class="row2">
+        <button type="button" id="backupRun" class="plain">Back up now</button>
+        <span id="backupResult" class="small"></span>
+      </div>
+    </section>
+
+    <div class="bar">
+      <label for="appFilter">Monitoring for</label>
+      <select id="appFilter"><option value="all">All ERPs</option></select>
+      <label for="hours">Period</label>
+      <select id="hours">
+        <option value="1">Last 1 hour</option>
+        <option value="24" selected>Last 24 hours</option>
+        <option value="168">Last 7 days</option>
+        <option value="720">Last 30 days</option>
+      </select>
+      <button type="button" id="refresh" class="plain">Refresh</button>
+      <span id="generated" class="muted small"></span>
+    </div>
+
+    <section class="card">
+      <h2>Summary</h2>
+      <div id="totals"></div>
+    </section>
+
+    <section class="card scroll">
+      <h2>Right now</h2>
+      <p class="muted small">Callers reported by the ERPs in the last 5 minutes, busiest first.</p>
+      <div id="live"></div>
+    </section>
+
+    <section class="card scroll">
+      <h2>Suspicious activity</h2>
+      <p class="muted small">IP addresses that match a warning rule in this period. Labelled only: nothing is blocked automatically.</p>
+      <div id="suspicious"></div>
+    </section>
+
+    <section class="card scroll">
+      <h2>Top IP addresses</h2>
+      <p class="muted small">The 50 busiest callers in this period.</p>
+      <div id="top"></div>
+    </section>
+
+    <section class="card scroll">
+      <h2 id="timelineTitle">Requests over time</h2>
+      <div id="timeline"></div>
+    </section>
+
+    <section class="card scroll">
+      <h2>Brake history</h2>
+      <div id="history"></div>
+    </section>
+
+    <section class="card">
+      <h2>Hub status</h2>
+      <div id="hub"></div>
+    </section>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script src="/backup.js"></script>
+</body>
+</html>
