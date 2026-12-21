@@ -12,6 +12,10 @@
  *   POST /api/brake {app, level, note}   change the brake of one app, or "all" (admin)
  *   GET  /api/backup             recovery copies, their health and the runs (admin)
  *   POST /api/backup/run         make a copy now, or put a copy in the playground (admin)
+ *   GET  /mirror/v1/copies       recovery copies the Mac mini can download (mirror key)
+ *   POST /mirror/v1/prepare {name}   make the file of one copy ready
+ *   GET  /mirror/v1/copies/:name/file?sha256=   the file; can be resumed
+ *   POST /mirror/v1/report       which copies the Mac mini is holding
  *   GET  /schema, GET /api/schema    tables and columns of production (admin)
  */
 
@@ -152,6 +156,40 @@ function createApp(options = {}) {
     const out = await section(() => backup.run('manual', body.action === 'refresh' ? 'refresh' : 'copy', body.copy));
     res.json({ ok: Boolean(out.started), message: out.message || `Backup not started: ${out.error || 'unknown reason'}` });
   });
+
+  // ---------- second copies on the Mac mini ----------
+
+  const noStore = (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); };
+  const mirrorCall = (fn) => async (req, res) => {
+    try {
+      await fn(req, res);
+    } catch (err) {
+      if (!res.headersSent) res.status(503).json({ ok: false, error: `not available: ${safeMessage(err)}` });
+    }
+  };
+  app.use('/mirror/v1', noStore, auth.requireMirror, express.json({ limit: '64kb' }));
+
+  app.get('/mirror/v1/copies', mirrorCall(async (req, res) => {
+    res.json({ ok: true, ...await backup.mirror.list() });
+  }));
+
+  app.post('/mirror/v1/prepare', mirrorCall(async (req, res) => {
+    const out = await backup.mirror.prepare(String((req.body || {}).name || ''));
+    res.status(out.ok ? 202 : 409).json({ ok: out.ok, message: out.message });
+  }));
+
+  app.get('/mirror/v1/copies/:name/file', (req, res, next) => {
+    const file = backup.mirror.file(req.params.name, String(req.query.sha256 || ''));
+    if (!file) return res.status(409).json({ ok: false, error: 'That file is not ready. Read the list again.' });
+    return res.sendFile(file, { cacheControl: false, headers: { 'Content-Type': 'application/octet-stream' } }, (err) => {
+      if (err && !res.headersSent) next(err);
+    });
+  });
+
+  app.post('/mirror/v1/report', mirrorCall(async (req, res) => {
+    const out = await backup.mirror.report(req.body);
+    res.status(out.ok ? 200 : 400).json(out);
+  }));
 
   app.get('/schema', auth.requireAdminPage, (req, res) => {
     res.set('Cache-Control', 'no-store');

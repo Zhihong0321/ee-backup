@@ -13,6 +13,8 @@
  * The playground database is not touched, except when someone presses "Put in
  * playground" on the page. Run history: database ee_backup_log, table copy_runs.
  *
+ * A machine outside Railway (the Mac mini) keeps its own copies: src/mirror.js.
+ *
  * Settings: BACKUP_SOURCE_URL (production), BACKUP_TARGET_URL (playground server).
  */
 
@@ -22,6 +24,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 const { Client } = require('pg');
 const { safeMessage } = require('./rules');
+const { createMirror } = require('./mirror');
 
 const MYT_MS = 8 * 3600000;
 const RUN_AT_MS = (3 * 60 + 5) * 60000; // 03:05 Malaysia time
@@ -276,6 +279,19 @@ const serverOps = {
     const rows = await query(withDatabase(target, LOG_DB), 'SELECT record FROM copy_runs ORDER BY id DESC LIMIT $1', [limit]);
     return rows.map((r) => r.record).filter((r) => r && typeof r === 'object');
   },
+  /** Last report of each machine that keeps second copies. */
+  async saveMirror(target, record) {
+    const url = withDatabase(target, LOG_DB);
+    await query(url, 'CREATE TABLE IF NOT EXISTS mirror_devices (device text PRIMARY KEY, record jsonb NOT NULL)');
+    await query(url, `INSERT INTO mirror_devices (device, record) VALUES ($1, $2::jsonb)
+        ON CONFLICT (device) DO UPDATE SET record = EXCLUDED.record`, [record.device, JSON.stringify(record)]);
+  },
+  async loadMirrors(target) {
+    const url = withDatabase(target, LOG_DB);
+    const found = await query(url, "SELECT to_regclass('public.mirror_devices') IS NOT NULL AS yes");
+    if (!found[0] || !found[0].yes) return [];
+    return (await query(url, 'SELECT record FROM mirror_devices')).map((r) => r.record).filter((r) => r && typeof r === 'object');
+  },
   /** The old ee-backup app's latest runs, to stay out of its way while it still exists. */
   async loadOldRuns(target) {
     const url = withDatabase(target, LOG_DB);
@@ -346,6 +362,10 @@ function createBackup(options = {}) {
 
   const readRuns = (target) => ops.loadRuns(target, HISTORY_LIMIT);
   const readCopies = async (target) => copiesFrom(await ops.listDatabases(adminOf(target)));
+  const mirror = createMirror({
+    env, ops, log, config, readCopies, commandTarget, mytText, now: nowMs, dir: options.mirrorDir, copyName: COPY_NAME,
+    copyUrl: withDatabase, isBusy: () => busy, takenText: (name) => mytText(runStartMs({ id: name.slice('backup_'.length) })),
+  });
   const alive = (r) => Boolean(r) && r.status === RUNNING && nowMs() - runStartMs(r) < RUN_STALE_MS;
 
   /** A run in progress in another process: this app's own table, or the old ee-backup app's. */
@@ -419,8 +439,9 @@ function createBackup(options = {}) {
   async function makeCopy(record, cfg, step) {
     const admin = adminOf(cfg.target);
     const name = `backup_${record.id}`;
-    const dumpPath = path.join(os.tmpdir(), `prod_${record.id}.dump`);
+    const dumpPath = path.join(options.tmpDir || os.tmpdir(), `prod_${record.id}.dump`);
     try {
+      mirror.clear(); // room for the new dump file
       await step('reading production');
       const from = commandTarget(cfg.source);
       const dumped = await ops.runCommand('pg_dump', ['--format=custom', '--no-owner', '-f', dumpPath, '-d', from.url], from.env);
@@ -473,6 +494,7 @@ function createBackup(options = {}) {
       record.copy = name;
       record.status = result.status;
       record.message = `Copy saved as ${name}. ${result.count} restore error(s).`;
+      if (record.status === SUCCESS || record.status === WITH_ERRORS) await mirror.keep(name, dumpPath);
     } finally {
       try { fs.rmSync(dumpPath, { force: true }); } catch (err) { log(`dump file not removed: ${safeMessage(err)}`); }
     }
@@ -692,6 +714,7 @@ function createBackup(options = {}) {
       warnings,
       copies,
       playground,
+      mirror: await mirror.status(copies),
       runs,
     };
   }
@@ -718,7 +741,7 @@ function createBackup(options = {}) {
     return { tables: [...tables.values()] };
   }
 
-  return { start, run, scheduledRun, nextDue, markInterrupted, status, schema };
+  return { start, run, scheduledRun, nextDue, markInterrupted, status, schema, mirror };
 }
 
 module.exports = {

@@ -75,6 +75,25 @@
     }
     if (data.playground) node.appendChild(el('div', 'small muted', 'Playground data is from: ' + show(data.playground.taken)));
 
+    var mirror = data.mirror || {};
+    node.appendChild(el('h3', '', 'Second copies outside Railway'));
+    if (!(mirror.devices || []).length) {
+      node.appendChild(el('div', 'muted', mirror.enabled ? 'No machine has reported yet.' : 'Not set up: BACKUP_MIRROR_KEY is not set on this server.'));
+    }
+    (mirror.devices || []).forEach(function (d) {
+      var card = el('div', 'health ' + d.level);
+      card.appendChild(el('strong', '', d.device));
+      card.appendChild(el('div', '', d.reason));
+      card.appendChild(el('div', 'small muted', 'Last report: ' + show(d.seen) + '  |  Keeps ' + show(d.keep_days) + ' days  |  Free disk: '
+        + show(d.free_gb) + ' GB' + (d.doing ? '  |  ' + d.doing : '')));
+      node.appendChild(card);
+      if (d.holding.length) {
+        node.appendChild(table(['Taken', 'Copy', 'File', 'Size (MB)', 'File last checked', 'Also on the backup server'], d.holding.map(function (c) {
+          return [c.taken, c.name, el('span', c.ok ? 'ok' : 'err', c.ok ? 'good' : 'damaged'), c.size_mb, c.checked, c.on_hub ? 'yes' : 'no'];
+        })));
+      }
+    });
+
     var runs = data.runs || [];
     node.appendChild(el('h3', '', 'Runs'));
     if (!runs.length) node.appendChild(el('div', 'muted', 'No runs to show.'));

@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node scripts/test.js && node scripts/test-backup.js",
+    "test": "node scripts/test.js && node scripts/test-backup.js && node scripts/test-mirror.js",
     "preview": "node scripts/preview.js"
   },
   "engines": {
