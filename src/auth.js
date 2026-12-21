@@ -11,9 +11,12 @@
  * - Wrong passwords are limited per IP: 10 tries in 15 minutes.
  * - Agents (the ERPs) use a different secret, SECURITY_AGENT_KEY, sent in the
  *   x-security-agent-key header.
+ * - The Mac mini that keeps second backup copies uses BACKUP_MIRROR_KEY, sent in
+ *   the x-backup-mirror-key header.
  */
 
 const crypto = require('crypto');
+const { mirrorKey, MIN_KEY_LENGTH } = require('./mirror');
 
 const SESSION_COOKIE = 'sec_session';
 const SESSION_MS = 12 * 60 * 60 * 1000;
@@ -151,12 +154,20 @@ function createAuth(options = {}) {
     return next();
   }
 
+  function requireMirror(req, res, next) {
+    const key = mirrorKey(env);
+    if (!key) return res.status(503).json({ ok: false, error: `BACKUP_MIRROR_KEY is not set on the hub (it needs at least ${MIN_KEY_LENGTH} characters)` });
+    const sent = String(req.headers['x-backup-mirror-key'] || '');
+    if (!sent || !safeEqual(sent, key)) return res.status(401).json({ ok: false, error: 'wrong mirror key' });
+    return next();
+  }
+
   function setupStatus() {
     return { admin_password_set: passwordUsable(), agent_key_set: Boolean(agentKey()) };
   }
 
   return {
-    login, isLoggedIn, cookieHeader, requireAdminPage, requireAdminApi, sameOriginOnly, requireAgent, setupStatus,
+    login, isLoggedIn, cookieHeader, requireAdminPage, requireAdminApi, sameOriginOnly, requireAgent, requireMirror, setupStatus,
     SESSION_MS,
   };
 }

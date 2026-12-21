@@ -10,6 +10,7 @@
  *   SECURITY_AGENT_KEY   secret the ERP agents send; the same value is set in each ERP
  *   BACKUP_SOURCE_URL    production database, read by the daily backup
  *   BACKUP_TARGET_URL    playground server, where the 3 recovery copies are kept
+ *   BACKUP_MIRROR_KEY    secret of the Mac mini that keeps second copies (32 characters or more)
  *   PORT                 set by Railway
  */
 
